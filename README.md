@@ -215,6 +215,64 @@ Keep backup copies outside the project directory as well.
 - [Presentation guide](docs/presentation-guide.md)
 - [Database display queries](docs/database-display-queries.txt)
 
+# Capacitor mobile builds
+
+Capacitor wraps the existing React/Vite application in native Android and iOS projects. The React components, Express API, JWT login flow, and business logic remain shared. The Capacitor configuration and platform projects live under `frontend/`; `webDir` is `dist`, relative to that folder.
+
+## Install and initialize
+
+Run from `frontend/` (use a bundle identifier owned by your organization before publishing):
+
+```powershell
+cd frontend
+npm install @capacitor/core@^9 @capacitor/android@^9 @capacitor/ios@^9
+npm install --save-dev @capacitor/cli@^9
+npx cap init "DecoStone Material Management System" com.decostone.mms --web-dir dist
+```
+
+`frontend/capacitor.config.ts` sets `webDir: 'dist'`, Android's local origin scheme to `https`, and iOS's to `capacitor`. Generate the native projects after the first successful frontend build:
+
+```powershell
+npm run build
+npx cap add android
+npx cap add ios
+npx cap sync
+```
+
+The commands above run from `frontend/`. iOS builds and Xcode require macOS; Android Studio can be used on Windows.
+
+## API environments and authentication
+
+`frontend/src/services/api.js` uses `VITE_API_BASE_URL`, defaulting to `/api`. The frontend still sends the JWT from `localStorage` in `Authorization: Bearer ...`; login remains JSON bearer-token authentication, not cookies. Do not add `credentials: 'include'` for this setup. The local browser login and Capacitor app have separate WebView storage, so app users sign in there; tokens continue to expire after 12 hours.
+
+Vite reads environment files at build time. The repository includes `frontend/.env.development`, `.env.android`, and `.env.ios`. The Android file uses the emulator host alias `10.0.2.2`; iOS Simulator uses the Mac host's `localhost`. For a physical phone, use the developer computer's LAN IP (for example, `http://192.168.1.25:5000/api`), allow port 5000 through the computer firewall, and keep both devices on the same network. For production, set `VITE_API_BASE_URL=https://<your-api-host>/api` and rebuild. Never place secrets in `VITE_` variables.
+
+The Android configuration uses an HTTPS WebView origin while the iOS origin is `capacitor://localhost`. Preserve the web origins in the backend's `CLIENT_ORIGIN` and add those native origins, for example:
+
+```dotenv
+CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173,https://localhost,capacitor://localhost
+```
+
+Add the deployed website origin if the web client also calls the production API. Express CORS middleware runs before the API routes and answers preflight requests for `Authorization`. Requests without `Origin` are accepted by CORS for native/CLI compatibility; this does not authenticate them. Protected routes must continue enforcing JWT and role authorization. Local plain-HTTP API calls can be restricted by Android WebView mixed-content rules and iOS transport security; use a trusted HTTPS development endpoint or configure narrowly scoped, debug-only platform exceptions. Production APIs must use HTTPS.
+
+## Mobile build and sync commands
+
+From the repository root, the existing `dev:backend`, `dev:frontend`, `build:frontend`, `lint:frontend`, and `start:backend` scripts are preserved. Native scripts build with the platform-specific Vite mode and sync the result to Capacitor:
+
+```powershell
+npm run cap:sync:android
+npm run cap:open:android
+```
+
+On macOS with Xcode:
+
+```powershell
+npm run cap:sync:ios
+npm run cap:open:ios
+```
+
+After a web code change, run the matching `cap:sync:*` command again before testing in Android Studio or Xcode. `.env` secrets remain ignored by Git; the checked-in platform env files contain only local API URLs, and `frontend/.env.example` documents the supported URL formats.
+
 ## License
 
 This project uses the ISC license. See `package.json` for the license declaration.

@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
-import { ShieldAlert, Search, RefreshCw, FileText, Calendar } from 'lucide-react';
-import { exportToPdf, exportToExcel } from '../utils/exports';
+import { ShieldAlert, Search, RefreshCw, FileText } from 'lucide-react';
+import { exportToExcel } from '../utils/exports';
 
 export function AuditLogs() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('');
 
-  const loadLogs = async () => {
+  const loadLogs = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.getAuditLogs({ search, action: actionFilter, limit: 200 });
+      const res = await api.getAuditLogs({ search: appliedSearch, action: actionFilter, limit: 200 });
       if (res.success) {
         setLogs(res.logs || []);
       }
@@ -21,11 +22,16 @@ export function AuditLogs() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [appliedSearch, actionFilter]);
 
   useEffect(() => {
     loadLogs();
-  }, [actionFilter]);
+  }, [loadLogs]);
+
+  const handleSearch = () => {
+    if (appliedSearch === search) loadLogs();
+    else setAppliedSearch(search);
+  };
 
   const handleExportExcel = () => {
     const data = logs.map((l) => ({
@@ -73,7 +79,7 @@ export function AuditLogs() {
           <button className="btn btn-secondary btn-sm" onClick={handleExportExcel}>
             <FileText size={15} color="#10b981" /> Export Audit Trail
           </button>
-          <button className="btn btn-secondary btn-sm" onClick={loadLogs}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadLogs()}>
             <RefreshCw size={14} /> Refresh
           </button>
         </div>
@@ -114,7 +120,7 @@ export function AuditLogs() {
           <option value="CREATE_USER">User Creations</option>
         </select>
 
-        <button className="btn btn-secondary" onClick={loadLogs}>
+        <button className="btn btn-secondary" onClick={handleSearch}>
           Search
         </button>
       </div>

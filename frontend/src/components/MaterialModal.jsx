@@ -1,7 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useNotification } from '../context/NotificationContext';
 import { api } from '../services/api';
-import { X, PackagePlus, Edit, Image as ImageIcon } from 'lucide-react';
+import { X, PackagePlus, Edit } from 'lucide-react';
+
+function createInitialFormData(material, categories, godowns) {
+  const openingStocks = Object.fromEntries(godowns.map((godown) => [godown.id, 0]));
+  return {
+    sku: material?.sku || '',
+    barcode: material?.barcode || '',
+    name: material?.name || '',
+    category_id: material?.category_id ?? categories[0]?.id ?? '',
+    brand: material?.brand || (material ? '' : 'DecoStone'),
+    description: material?.description || '',
+    size: material?.size || '',
+    color: material?.color || '',
+    unit: material?.unit || 'Box',
+    purchase_price: material?.purchase_price ?? '',
+    selling_price: material?.selling_price ?? '',
+    min_stock_level: material?.min_stock_level ?? 20,
+    image_url: material?.image_url || '',
+    opening_stocks: material ? {} : openingStocks
+  };
+}
 
 export function MaterialModal({
   isOpen,
@@ -12,66 +32,8 @@ export function MaterialModal({
   onSuccess
 }) {
   const { success, error } = useNotification();
-  const [formData, setFormData] = useState({
-    sku: '',
-    barcode: '',
-    name: '',
-    category_id: '',
-    brand: '',
-    description: '',
-    size: '',
-    color: '',
-    unit: 'Box',
-    purchase_price: '',
-    selling_price: '',
-    min_stock_level: 20,
-    image_url: '',
-    opening_stocks: {}
-  });
+  const [formData, setFormData] = useState(() => createInitialFormData(material, categories, godowns));
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (material) {
-      setFormData({
-        sku: material.sku || '',
-        barcode: material.barcode || '',
-        name: material.name || '',
-        category_id: material.category_id || '',
-        brand: material.brand || '',
-        description: material.description || '',
-        size: material.size || '',
-        color: material.color || '',
-        unit: material.unit || 'Box',
-        purchase_price: material.purchase_price || '',
-        selling_price: material.selling_price || '',
-        min_stock_level: material.min_stock_level || 20,
-        image_url: material.image_url || '',
-        opening_stocks: {}
-      });
-    } else {
-      const initialStocks = {};
-      godowns.forEach((g) => {
-        initialStocks[g.id] = 0;
-      });
-
-      setFormData({
-        sku: '',
-        barcode: '',
-        name: '',
-        category_id: categories.length > 0 ? categories[0].id : '',
-        brand: 'DecoStone',
-        description: '',
-        size: '',
-        color: '',
-        unit: 'Box',
-        purchase_price: '',
-        selling_price: '',
-        min_stock_level: 20,
-        image_url: '',
-        opening_stocks: initialStocks
-      });
-    }
-  }, [isOpen, material?.id]);
 
   useEffect(() => {
     if (!isOpen || material || godowns.length === 0) return;

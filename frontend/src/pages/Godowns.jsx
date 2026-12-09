@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { api } from '../services/api';
@@ -6,18 +6,13 @@ import { useStockSync } from '../hooks/useStockSync';
 import { StockBadge } from '../components/StockBadge';
 import {
   Warehouse,
-  Boxes,
-  AlertTriangle,
   ArrowDownLeft,
-  ArrowUpRight,
   ArrowRightLeft,
   Search,
-  Filter,
   Edit2,
   Check,
   X,
-  RefreshCw,
-  Plus
+  RefreshCw
 } from 'lucide-react';
 
 export function Godowns({ godownId = null, onOpenTransactionModal, onSelectMaterial }) {
@@ -44,19 +39,17 @@ export function Godowns({ godownId = null, onOpenTransactionModal, onSelectMater
     }
   }, [godownId]);
 
-  const loadGodowns = async () => {
+  const loadGodowns = useCallback(async () => {
     try {
       const res = await api.getGodowns();
       if (res.success) {
         setGodowns(res.godowns || []);
-        if (!selectedGodownId && res.godowns?.length > 0) {
-          setSelectedGodownId(res.godowns[0].id);
-        }
+        if (res.godowns?.length > 0) setSelectedGodownId((currentId) => currentId || res.godowns[0].id);
       }
     } catch (err) {
       console.error('Failed to load godowns:', err);
     }
-  };
+  }, []);
 
   const loadGodownDetail = async (id, silent = false) => {
     if (!silent) setLoading(true);
@@ -77,7 +70,7 @@ export function Godowns({ godownId = null, onOpenTransactionModal, onSelectMater
 
   useEffect(() => {
     loadGodowns();
-  }, []);
+  }, [loadGodowns]);
 
   useEffect(() => {
     if (selectedGodownId) {

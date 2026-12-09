@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 
 const NotificationContext = createContext(null);
@@ -21,13 +21,14 @@ export function NotificationProvider({ children }) {
     }
   }, [removeToast]);
 
-  const success = (msg, dur) => addToast(msg, 'success', dur);
-  const error = (msg, dur) => addToast(msg, 'error', dur);
-  const warning = (msg, dur) => addToast(msg, 'warning', dur);
-  const info = (msg, dur) => addToast(msg, 'info', dur);
+  const success = useCallback((msg, dur) => addToast(msg, 'success', dur), [addToast]);
+  const error = useCallback((msg, dur) => addToast(msg, 'error', dur), [addToast]);
+  const warning = useCallback((msg, dur) => addToast(msg, 'warning', dur), [addToast]);
+  const info = useCallback((msg, dur) => addToast(msg, 'info', dur), [addToast]);
+  const value = useMemo(() => ({ addToast, removeToast, success, error, warning, info }), [addToast, removeToast, success, error, warning, info]);
 
   return (
-    <NotificationContext.Provider value={{ addToast, removeToast, success, error, warning, info }}>
+    <NotificationContext.Provider value={value}>
       {children}
       <div className="toast-container">
         {toasts.map((toast) => {

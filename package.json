@@ -8,7 +8,11 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
     "lint:frontend": "npm --prefix frontend run lint",
-    "start:backend": "npm --prefix backend start"
+    "start:backend": "npm --prefix backend start",
+    "cap:sync:android": "npm --prefix frontend run build -- --mode android && npm --prefix frontend run cap:sync:android",
+    "cap:sync:ios": "npm --prefix frontend run build -- --mode ios && npm --prefix frontend run cap:sync:ios",
+    "cap:open:android": "npm --prefix frontend run cap:open:android",
+    "cap:open:ios": "npm --prefix frontend run cap:open:ios"
   },
   "keywords": [],
   "author": "",

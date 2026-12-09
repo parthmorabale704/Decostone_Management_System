@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useStockSync } from '../hooks/useStockSync';
-import { Sliders, Plus, RefreshCw, AlertTriangle, FileCheck } from 'lucide-react';
+import { Sliders, Plus, RefreshCw } from 'lucide-react';
 
 export function Adjustments({ onOpenTransactionModal, onSelectMaterial }) {
   const { user } = useAuth();
@@ -12,7 +12,7 @@ export function Adjustments({ onOpenTransactionModal, onSelectMaterial }) {
   const [total, setTotal] = useState(0);
   const pageSize = 100;
 
-  const loadAdjustments = async (silent = false) => {
+  const loadAdjustments = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
       const res = await api.getAdjustments({ limit: pageSize, offset });
@@ -25,11 +25,11 @@ export function Adjustments({ onOpenTransactionModal, onSelectMaterial }) {
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [offset]);
 
   useEffect(() => {
     loadAdjustments();
-  }, [offset]);
+  }, [loadAdjustments]);
 
   useStockSync(() => {
     loadAdjustments(true);
@@ -59,7 +59,7 @@ export function Adjustments({ onOpenTransactionModal, onSelectMaterial }) {
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="btn btn-secondary btn-sm" onClick={loadAdjustments}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadAdjustments()}>
             <RefreshCw size={14} /> Refresh
           </button>
           {(user?.role === 'admin' || user?.can_adjust) && (

@@ -6,7 +6,6 @@ import { exportToPdf, exportToExcel } from '../utils/exports';
 import {
   AlertTriangle,
   RefreshCw,
-  Plus,
   ArrowDownLeft,
   FileSpreadsheet,
   FileText,
@@ -109,7 +108,7 @@ export function LowStock({ onOpenTransactionModal, onSelectMaterial }) {
           <button className="btn btn-secondary btn-sm" onClick={handleExportPdf}>
             <FileText size={15} color="#f43f5e" /> Export PDF
           </button>
-          <button className="btn btn-secondary btn-sm" onClick={loadLowStock}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadLowStock()}>
             <RefreshCw size={14} /> Refresh
           </button>
         </div>

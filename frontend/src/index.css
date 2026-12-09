@@ -72,7 +72,33 @@ body {
   color: var(--text-main);
   line-height: 1.5;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Native WebView safe areas and touch behavior. Inputs remain selectable. */
+.app-container {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overscroll-behavior-y: none;
+}
+
+button,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'],
+.selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 h1, h2, h3, h4, h5, h6 {

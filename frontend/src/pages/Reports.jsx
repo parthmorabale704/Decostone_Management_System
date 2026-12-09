@@ -264,7 +264,7 @@ export function Reports() {
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
-          <button className="btn btn-secondary btn-sm" onClick={loadReport}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadReport()}>
             Apply Filter
           </button>
         </div>

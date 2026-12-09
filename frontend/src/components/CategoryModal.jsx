@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNotification } from '../context/NotificationContext';
 import { api } from '../services/api';
-import { X, Layers, PlusCircle } from 'lucide-react';
+import { X, Layers } from 'lucide-react';
 
 export function CategoryModal({ isOpen, onClose, category = null, onSuccess }) {
   const { success, error } = useNotification();

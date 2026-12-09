@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { Settings as SettingsIcon, Lock, Building, Bell, Save, ShieldCheck } from 'lucide-react';
+import { Settings as SettingsIcon, Lock, Building, Save, ShieldCheck } from 'lucide-react';
 
 export function Settings() {
   const { user } = useAuth();

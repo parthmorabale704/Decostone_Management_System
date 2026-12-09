@@ -75,7 +75,7 @@ export function Operations() {
       setLowStockItems(lowStockRes.lowStockItems || []);
     } catch (error) { notify.error(error.message || 'Could not load operations data.'); }
     finally { setLoading(false); }
-  }, []);
+  }, [notify]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -109,7 +109,7 @@ export function Operations() {
     };
     begin();
     return () => { stopped = true; window.clearInterval(interval); stream?.getTracks().forEach((track) => track.stop()); };
-  }, [cameraOn, tab, materials]);
+  }, [cameraOn, tab, materials, notify]);
   const parties = orderType === 'PURCHASE' ? suppliers : customers;
   const labelItem = useMemo(() => materials.find((item) => String(item.id) === String(scannedItem)), [materials, scannedItem]);
 

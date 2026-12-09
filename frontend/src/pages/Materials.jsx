@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { api } from '../services/api';
@@ -9,7 +9,6 @@ import {
   Boxes,
   Plus,
   Search,
-  Filter,
   LayoutGrid,
   List,
   Eye,
@@ -17,9 +16,7 @@ import {
   Trash2,
   ArrowDownLeft,
   ArrowUpRight,
-  ArrowRightLeft,
-  RefreshCw,
-  Warehouse
+  RefreshCw
 } from 'lucide-react';
 
 export function Materials({
@@ -41,6 +38,7 @@ export function Materials({
   // Filters & Views
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
   const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [categoryId, setCategoryId] = useState(selectedCategoryId || '');
   const [statusFilter, setStatusFilter] = useState('');
   const [brandFilter, setBrandFilter] = useState('');
@@ -49,12 +47,12 @@ export function Materials({
   const [materialModalOpen, setMaterialModalOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
 
-  const loadData = async (silent = false) => {
+  const loadData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
       const [matRes, catRes, gdnRes] = await Promise.all([
         api.getMaterials({
-          search,
+          search: appliedSearch,
           category_id: categoryId,
           stock_status: statusFilter,
           brand: brandFilter
@@ -73,7 +71,7 @@ export function Materials({
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [appliedSearch, categoryId, statusFilter, brandFilter]);
 
   useEffect(() => {
     if (selectedCategoryId) {
@@ -83,15 +81,16 @@ export function Materials({
 
   useEffect(() => {
     loadData();
-  }, [categoryId, statusFilter, brandFilter]);
+  }, [loadData]);
 
-  useStockSync(() => {
+  useStockSync(useCallback(() => {
     loadData(true);
-  });
+  }, [loadData]));
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    loadData();
+    if (appliedSearch === search) loadData();
+    else setAppliedSearch(search);
   };
 
   const handleDelete = async (id, name) => {
@@ -582,6 +581,7 @@ export function Materials({
 
       {/* Material Modal */}
       <MaterialModal
+        key={`${materialModalOpen}:${editingMaterial?.id || 'new'}`}
         isOpen={materialModalOpen}
         onClose={() => setMaterialModalOpen(false)}
         material={editingMaterial}

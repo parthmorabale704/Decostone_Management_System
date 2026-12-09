@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useStockSync } from '../hooks/useStockSync';
-import { ArrowRightLeft, Plus, RefreshCw, Warehouse, ShieldCheck } from 'lucide-react';
+import { ArrowRightLeft, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 
 export function Transfers({ onOpenTransactionModal, onSelectMaterial }) {
   const { user } = useAuth();
@@ -12,7 +12,7 @@ export function Transfers({ onOpenTransactionModal, onSelectMaterial }) {
   const [total, setTotal] = useState(0);
   const pageSize = 50;
 
-  const loadTransfers = async (silent = false) => {
+  const loadTransfers = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
       const res = await api.getTransfers({ limit: pageSize, offset });
@@ -25,11 +25,11 @@ export function Transfers({ onOpenTransactionModal, onSelectMaterial }) {
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [offset]);
 
   useEffect(() => {
     loadTransfers();
-  }, [offset]);
+  }, [loadTransfers]);
 
   useStockSync(() => {
     loadTransfers(true);
@@ -61,7 +61,7 @@ export function Transfers({ onOpenTransactionModal, onSelectMaterial }) {
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="btn btn-secondary btn-sm" onClick={loadTransfers}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadTransfers()}>
             <RefreshCw size={14} /> Refresh
           </button>
           {(user?.role === 'admin' || user?.role === 'manager') && (

@@ -32,6 +32,7 @@ const CHART_COLORS = ['#f59e0b', '#06b6d4', '#10b981', '#6366f1', '#ec4899', '#8
 export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPage }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [chartToday] = useState(() => new Date());
 
   const fetchSummary = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -78,7 +79,7 @@ export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPa
   const trendData = data?.movementTrends || [];
   const movementByDate = new Map(trendData.map((movement) => [movement.date, movement]));
   const trendChartData = Array.from({ length: 30 }, (_, index) => {
-    const day = new Date();
+    const day = new Date(chartToday);
     day.setUTCHours(0, 0, 0, 0);
     day.setUTCDate(day.getUTCDate() - (29 - index));
     const date = day.toISOString().slice(0, 10);
@@ -93,11 +94,17 @@ export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPa
   const trendDateTicks = trendChartData
     .filter((_, index) => index === 0 || index === trendChartData.length - 1 || index % 6 === 0)
     .map((day) => day.date);
-  const formatMovementDate = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC'
-  });
+  const formatMovementDate = (date, includeYear = false) => {
+    // Parse the API's YYYY-MM-DD value as UTC so the displayed day cannot shift
+    // because of the browser's local timezone.
+    const [year, month, day] = date.split('-').map(Number);
+    return new Intl.DateTimeFormat(undefined, {
+      day: 'numeric',
+      month: 'short',
+      ...(includeYear ? { year: 'numeric' } : {}),
+      timeZone: 'UTC'
+    }).format(new Date(Date.UTC(year, month - 1, day)));
+  };
 
   return (
     <div className="page-wrapper">
@@ -120,7 +127,7 @@ export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPa
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="btn btn-secondary btn-sm" onClick={fetchSummary}>
+          <button className="btn btn-secondary btn-sm" onClick={() => fetchSummary()}>
             <RefreshCw size={14} /> Refresh Data
           </button>
           <button
@@ -312,13 +319,14 @@ export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPa
         ) : (
           <div style={{ width: '100%', height: '280px' }}>
             <ResponsiveContainer>
-              <LineChart data={trendChartData} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+              <LineChart data={trendChartData} margin={{ top: 8, right: 28, bottom: 0, left: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis
                   dataKey="date"
                   ticks={trendDateTicks}
                   interval={0}
                   minTickGap={18}
+                  padding={{ left: 8, right: 8 }}
                   stroke="var(--text-dim)"
                   tick={{ fontSize: 11 }}
                   tickFormatter={formatMovementDate}
@@ -330,7 +338,7 @@ export function Dashboard({ onOpenTransactionModal, onSelectMaterial, onSelectPa
                   label={{ value: 'Units', angle: -90, position: 'insideLeft', fill: 'var(--text-dim)', fontSize: 11 }}
                 />
                 <Tooltip
-                  labelFormatter={formatMovementDate}
+                  labelFormatter={(date) => formatMovementDate(date, true)}
                   formatter={(value, name) => [`${Number(value).toLocaleString()} units`, name]}
                   contentStyle={{ background: 'var(--bg-card)', borderColor: 'var(--border-color)', borderRadius: '8px' }}
                 />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -14,6 +14,13 @@ export function AuthProvider({ children }) {
   });
   const [token, setToken] = useState(() => localStorage.getItem('decostone_token') || null);
   const [loading, setLoading] = useState(true);
+
+  const logout = useCallback(() => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem('decostone_token');
+    localStorage.removeItem('decostone_user');
+  }, []);
 
   useEffect(() => {
     async function verifyAuth() {
@@ -32,7 +39,7 @@ export function AuthProvider({ children }) {
       setLoading(false);
     }
     verifyAuth();
-  }, [token]);
+  }, [token, logout]);
 
   const login = async (username, password, role) => {
     const res = await api.login({ username, password, role });
@@ -44,13 +51,6 @@ export function AuthProvider({ children }) {
       return res.user;
     }
     throw new Error(res.message || 'Login failed');
-  };
-
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('decostone_token');
-    localStorage.removeItem('decostone_user');
   };
 
   const hasRole = (...roles) => {

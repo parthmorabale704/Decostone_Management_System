@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { useStockSync } from '../hooks/useStockSync';
 import { exportToPdf, exportToExcel } from '../utils/exports';
 import {
   History,
   Search,
-  Filter,
-  Download,
   FileSpreadsheet,
   FileText,
-  RefreshCw,
-  Calendar
+  RefreshCw
 } from 'lucide-react';
 
 export function StockHistory({ onSelectMaterial }) {
   const [transactions, setTransactions] = useState([]);
   const [godowns, setGodowns] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
   const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [godownFilter, setGodownFilter] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -29,12 +26,12 @@ export function StockHistory({ onSelectMaterial }) {
   const [total, setTotal] = useState(0);
   const pageSize = 100;
 
-  const loadHistory = async (silent = false) => {
+  const loadHistory = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const [txnRes, gdnRes, catRes] = await Promise.all([
+      const [txnRes, gdnRes] = await Promise.all([
         api.getTransactions({
-          search,
+          search: appliedSearch,
           type: typeFilter,
           godown_id: godownFilter,
           start_date: startDate,
@@ -42,32 +39,31 @@ export function StockHistory({ onSelectMaterial }) {
           limit: pageSize,
           offset
         }),
-        api.getGodowns(),
-        api.getCategories()
+        api.getGodowns()
       ]);
 
       if (txnRes.success) { setTransactions(txnRes.transactions || []); setTotal(txnRes.total || 0); }
       if (gdnRes.success) setGodowns(gdnRes.godowns || []);
-      if (catRes.success) setCategories(catRes.categories || []);
     } catch (err) {
       console.error('Failed to load transaction history:', err);
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [appliedSearch, typeFilter, godownFilter, startDate, endDate, offset]);
 
   useEffect(() => {
     loadHistory();
-  }, [typeFilter, godownFilter, startDate, endDate, offset]);
+  }, [loadHistory]);
 
-  useStockSync(() => {
+  useStockSync(useCallback(() => {
     loadHistory(true);
-  });
+  }, [loadHistory]));
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (offset !== 0) { setOffset(0); return; }
-    loadHistory();
+    if (offset !== 0) setOffset(0);
+    if (appliedSearch === search && offset === 0) loadHistory();
+    setAppliedSearch(search);
   };
 
   const handleExportExcel = () => {
@@ -147,7 +143,7 @@ export function StockHistory({ onSelectMaterial }) {
           <button className="btn btn-secondary btn-sm" onClick={handleExportPdf}>
             <FileText size={15} color="#f43f5e" /> Export PDF
           </button>
-          <button className="btn btn-secondary btn-sm" onClick={loadHistory}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadHistory()}>
             <RefreshCw size={14} /> Refresh
           </button>
         </div>
@@ -241,12 +237,12 @@ export function StockHistory({ onSelectMaterial }) {
             className="btn btn-outline btn-sm"
             onClick={() => {
               setSearch('');
+              setAppliedSearch('');
               setTypeFilter('');
               setGodownFilter('');
               setStartDate('');
               setEndDate('');
               setOffset(0);
-              loadHistory();
             }}
           >
             Reset

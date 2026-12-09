@@ -5,14 +5,8 @@ import { StockBadge } from './StockBadge';
 import {
   X,
   Package,
-  Layers,
-  ArrowDownLeft,
-  ArrowUpRight,
-  ArrowRightLeft,
   Warehouse,
-  Calendar,
-  User,
-  ExternalLink
+  Calendar
 } from 'lucide-react';
 
 export function MaterialDetailModal({

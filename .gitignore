@@ -3,12 +3,22 @@ node_modules/
 
 # Frontend build output
 frontend/dist/
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/build/
+frontend/android/app/build/
+frontend/ios/App/Pods/
+frontend/ios/App/build/
+frontend/ios/App/DerivedData/
 
 # Environment files and secrets
 .env
 .env.*
 !.env.example
 !**/.env.example
+!frontend/.env.development
+!frontend/.env.android
+!frontend/.env.ios
 
 # Local SQLite database and write-ahead log files
 backend/data/*.db
@@ -25,6 +35,10 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 coverage/
+
+# Generated document layout previews
+docx_qa/Word_filled_preview.pdf
+docx_qa/word_filled_page-*.png
 
 # Operating system and editor files
 .DS_Store

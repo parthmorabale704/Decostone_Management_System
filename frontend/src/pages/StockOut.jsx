@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useStockSync } from '../hooks/useStockSync';
-import { ArrowUpRight, Plus, RefreshCw, AlertCircle } from 'lucide-react';
+import { ArrowUpRight, Plus, RefreshCw } from 'lucide-react';
 
 export function StockOut({ onOpenTransactionModal, onSelectMaterial }) {
   const { user } = useAuth();
@@ -57,7 +57,7 @@ export function StockOut({ onOpenTransactionModal, onSelectMaterial }) {
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="btn btn-secondary btn-sm" onClick={loadStockOutHistory}>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadStockOutHistory()}>
             <RefreshCw size={14} /> Refresh
           </button>
           {user?.can_stock_out && (
