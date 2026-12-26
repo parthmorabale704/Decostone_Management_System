@@ -25,11 +25,40 @@ const AuditLogs = lazy(() => import('./pages/AuditLogs').then(module => ({ defau
 const Settings = lazy(() => import('./pages/Settings').then(module => ({ default: module.Settings })));
 const Operations = lazy(() => import('./pages/Operations').then(module => ({ default: module.Operations })));
 
+const pageAccess = {
+  dashboard: { roles: ['admin', 'manager', 'supervisor'] },
+  godowns: { roles: ['admin', 'manager', 'supervisor'] },
+  materials: { roles: ['admin', 'manager', 'supervisor'] },
+  categories: { roles: ['admin', 'manager'] },
+  'stock-in': { roles: ['admin', 'manager', 'supervisor'], permission: 'can_stock_in' },
+  'stock-out': { roles: ['admin', 'manager', 'supervisor'], permission: 'can_stock_out' },
+  transfers: { roles: ['admin', 'manager'] },
+  adjustments: { roles: ['admin', 'manager'], permission: 'can_adjust' },
+  'stock-history': { roles: ['admin', 'manager', 'supervisor'] },
+  'low-stock': { roles: ['admin', 'manager'] },
+  reports: { roles: ['admin', 'manager'] },
+  operations: { roles: ['admin', 'manager', 'supervisor'] },
+  users: { roles: ['admin'] },
+  'audit-logs': { roles: ['admin'] },
+  settings: { roles: ['admin', 'manager', 'supervisor'] },
+};
+
 export function App() {
   const { user, token, loading } = useAuth();
 
-  // Navigation State
-  const [activePage, setActivePage] = useState('dashboard');
+  // Keep the last page scoped to the account that opened it. A different user
+  // starts at Overview, even when logging in without unmounting the app shell.
+  const [pageSelection, setPageSelection] = useState({ ownerKey: null, page: 'dashboard' });
+  const userKey = user?.id ?? user?.username ?? null;
+  const selectedPage = pageSelection.ownerKey === userKey ? pageSelection.page : 'dashboard';
+  const accessPage = selectedPage.startsWith('godown-') ? 'godowns' : selectedPage;
+  const access = pageAccess[accessPage];
+  const canAccessSelectedPage = Boolean(
+    user && access?.roles.includes(user.role) &&
+    (user.role === 'admin' || !access.permission || user[access.permission])
+  );
+  const activePage = canAccessSelectedPage ? selectedPage : 'dashboard';
+  const setActivePage = (page) => setPageSelection({ ownerKey: userKey, page });
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
@@ -46,6 +75,36 @@ export function App() {
 
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedDetailMaterialId, setSelectedDetailMaterialId] = useState(null);
+
+  // Return each newly opened page to its heading, including after login from a
+  // scrolled form or when switching routes while the document is scrolled.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activePage, token]);
+
+  // Add visible field names to table cells so responsive table cards remain
+  // understandable when their column headers are visually hidden on tablets.
+  useEffect(() => {
+    // Observe the app root because this effect can run while AuthContext is
+    // still restoring a session, before the main page shell is mounted.
+    const root = document.getElementById('root') || document.body;
+
+    const applyLabels = () => {
+      root.querySelectorAll('.main-content main .table-responsive .data-table').forEach((table) => {
+        const labels = Array.from(table.tHead?.rows?.[0]?.cells || [], (cell) => cell.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach((row) => {
+          Array.from(row.cells).forEach((cell, index) => {
+            if (!cell.hasAttribute('colspan')) cell.dataset.label = labels[index] || 'Details';
+          });
+        });
+      });
+    };
+
+    applyLabels();
+    const observer = new MutationObserver(applyLabels);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [activePage, token]);
 
   const loadGlobalData = useCallback(async () => {
     if (!token) return;
@@ -251,3 +310,4 @@ export function App() {
 }
 
 export default App;
+

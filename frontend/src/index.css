@@ -85,6 +85,17 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* Prevent scrolled page content from showing behind the native status bar. */
+.app-container::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 49;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg-main);
+  pointer-events: none;
+}
+
 button,
 a,
 [role='button'] {
@@ -828,6 +839,8 @@ textarea:focus-visible,
 }
 
 .brand-copy { min-width: 0; }
+.brand-name,
+.brand-caption { display: block; }
 .brand-name { color: var(--text-main); font-weight: 800; font-size: 1rem; letter-spacing: .015em; text-transform: uppercase; }
 .brand-name span { color: var(--primary); }
 .brand-caption { margin-top: 2px; color: var(--text-dim); font-size: .72rem; }
@@ -925,7 +938,8 @@ textarea:focus-visible,
 
 .app-navbar {
   position: sticky;
-  top: 0;
+  /* Keep the sticky toolbar below the Android/iOS status bar while scrolling. */
+  top: env(safe-area-inset-top, 0px);
   z-index: 50;
   min-height: 72px;
   display: flex;
@@ -1417,3 +1431,100 @@ textarea:focus-visible,
 }
 
 .report-print-title { display: none; }
+
+/* Tablet layouts keep inventory tables readable without horizontal scrolling. */
+@media screen and (min-width: 901px) and (max-width: 1100px) {
+  .app-sidebar { width: 220px; flex-basis: 220px; }
+}
+
+@media screen and (max-width: 1100px) {
+  .table-responsive:not(.dashboard-table-scroll) {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .table-responsive > .data-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    box-shadow: none;
+  }
+
+  .table-responsive > .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .table-responsive > .data-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .table-responsive > .data-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-card);
+  }
+
+  .table-responsive > .data-table tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 9px 10px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .table-responsive > .data-table tbody td::before {
+    content: attr(data-label);
+    color: var(--text-dim);
+    font-size: .61rem;
+    font-weight: 750;
+    letter-spacing: .045em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .table-responsive > .data-table tbody td[colspan] {
+    display: block;
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .table-responsive > .data-table tbody td[colspan]::before {
+    content: none;
+  }
+
+  .table-responsive > .data-table tbody td > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-responsive > .data-table tbody td .btn {
+    align-self: flex-start;
+    white-space: normal;
+  }
+}
+
+/* Modal overlays must cover the fixed side navigation as well as page content. */
+.modal-overlay { z-index: 1100; }
+
