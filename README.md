@@ -156,6 +156,19 @@ npm run dev
 
 Open the local URL printed by Vite, usually `http://localhost:5173`.
 
+### Build and run as one web application
+
+For a single-server deployment, build the React frontend and start the backend:
+
+```powershell
+npm run build
+npm start
+```
+
+Open `http://localhost:5000`. Express serves the frontend files from
+`frontend/dist` and the API from `/api` on the same origin. Set `PORT` to use a
+different port. The build output is generated locally and is not committed.
+
 ### Root shortcuts
 
 From the project root, these npm scripts provide shortcuts:

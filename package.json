@@ -4,6 +4,8 @@
   "description": "> Enterprise Multi-Godown Material Management & Stock Movement Platform for Tiles, Marble, Granite, and Sanitary Ware.",
   "main": "index.js",
   "scripts": {
+    "build": "npm run build:frontend",
+    "start": "npm run start:backend",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
